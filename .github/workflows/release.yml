@@ -86,7 +86,8 @@ jobs:
             grep -E "^==|crossOriginIsolated|trivial query:|swap corpus:|checks passed|check\(s\) failed" browser-test.log || true
             echo '```'
             echo
-            echo "The numbers above are this CI runner's.  Measured on the"
+            echo "The numbers above are this CI runner's.  Measured with the"
+            echo "1.4.2 build (not taken again for this version) on the"
             echo "development machine (4-core x86-64, node 22, headless Chromium 156),"
             echo "with native cvc5 1.4.2 and cvc5's own cvc5-Wasm.zip for reference:"
             echo

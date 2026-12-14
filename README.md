@@ -1,6 +1,6 @@
 # cvc5-wasm
 
-[cvc5](https://cvc5.github.io/) 1.4.2 compiled to WebAssembly as a **library**:
+[cvc5](https://cvc5.github.io/) 1.5.0 compiled to WebAssembly as a **library**:
 one persistent module, one synchronous `solve(script)` call, no per-query
 process startup.
 
@@ -81,7 +81,7 @@ instantiation from a local server costs about 200 ms in Chromium and about
 ```js
 M.solve(script: string): string   // run one whole SMT-LIB 2.6 script
 M.reset(): void                   // throw away solver state
-M.version(): string               // "1.4.2"
+M.version(): string               // "1.5.0"
 M.heapSize(): number              // current wasm heap size in bytes
 ```
 
@@ -198,7 +198,9 @@ calls.
 
 ## Measurements
 
-All numbers below are from one machine: a 4-core x86-64 Linux container, node
+The timings below were taken with the 1.4.2 build and have not been taken
+again for 1.5.0; the sizes are those of the 1.5.0 build.  All timings are
+from one machine: a 4-core x86-64 Linux container, node
 22.22.2, headless Chromium 156 and Firefox 157 driven by playwright, the page
 served over `http://localhost` with plain static headers.  Native cvc5 1.4.2
 (the official Linux static binary) does the corpus in 0.91 s and a trivial
@@ -232,8 +234,8 @@ drives it today, in the same browser on the same machine
 
 | file | raw | gzip -9 |
 |---|---|---|
-| `cvc5.wasm` (`-fwasm-exceptions`, shipped) | 21,847,100 | 4,548,236 |
-| `cvc5.wasm` (`-fexceptions`) | 30,589,240 | 5,600,649 |
+| `cvc5.wasm` (`-fwasm-exceptions`, shipped) | 22,102,739 | 4,604,185 |
+| `cvc5.wasm` (`-fexceptions`, 1.4.2) | 30,589,240 | 5,600,649 |
 | `cvc5.js` | 71,126 | ~19 kB |
 | (`cvc5-Wasm.zip` 1.4.2's `cvc5.wasm`, for comparison) | 29,168,897 | 5,308,100 |
 
@@ -301,7 +303,7 @@ random decisions, is still seeded eagerly on every `setSeed`, so a query's
 random decisions do not depend on what earlier queries drew.  It is worth
 sending upstream.
 
-As of 1.4.2 upstream has still not touched `src/util/random.cpp`, so the patch
+As of 1.5.0 upstream has still not touched `src/util/random.cpp`, so the patch
 applies to it unchanged.
 
 #### 0002: build the dependencies with the parent's exception model
@@ -321,17 +323,17 @@ this build does not pass `--cocoa`.
 
 Both are worth sending upstream.  `build.sh` applies them and commits them in
 the cvc5 checkout, because cvc5 appends `-modified` to the version it reports
-for a dirty worktree, and the contract above says `M.version()` is `"1.4.2"`.
+for a dirty worktree, and the contract above says `M.version()` is `"1.5.0"`.
 `VERSION.json` names them.
 
 ## Tests
 
 `npm test` runs six tests against `dist/` under node:
 
-1. **trivial** -- `(set-logic ALL)(check-sat)` is `sat`, and `version()` is `1.4.2`.
+1. **trivial** -- `(set-logic ALL)(check-sat)` is `sat`, and `version()` is `1.5.0`.
 2. **swap corpus** -- each of the 87 real queries in `bench/swap/` gives the
    verdict native cvc5 gives (`bench/swap/expected.tsv`, captured from 1.3.4
-   and unchanged by 1.4.2).
+   and unchanged by 1.4.2 and 1.5.0).
 3. **isolation** -- a declaration, an option and a `set-logic` from one call
    cannot be seen by the next.
 4. **errors do not kill** -- 300 rounds of a rejected script followed by a good
@@ -365,8 +367,8 @@ npm run test:browser
 ```
 
 `build.sh` is self-contained: it clones emsdk (pinned to **6.0.8**, the version
-cvc5 1.4.2's `INSTALL.rst` and CI require -- its CMake rejects anything older)
-into `.build/emsdk`, clones cvc5 at tag **cvc5-1.4.2** into `.build/cvc5`,
+cvc5 1.5.0's `INSTALL.rst` and CI require -- its CMake rejects anything older)
+into `.build/emsdk`, clones cvc5 at tag **cvc5-1.5.0** into `.build/cvc5`,
 applies `patches/`, configures it the way cvc5's own wasm CI does
 
 ```sh
@@ -410,7 +412,7 @@ Releases come from CI, not a laptop: pushing a tag `v*` runs
 on `ubuntu-latest`, runs the node and browser tests, and attaches
 `cvc5-wasm-<tag>.tar.gz` and `cvc5-wasm-<tag>.zip` (the `dist/` files at top
 level) to the release.  Tags are `v<cvc5 version>-<build number>`:
-`v1.4.2-1`, `v1.4.2-2`, ...
+`v1.5.0-1`, `v1.5.0-2`, ...
 
 ### Bumping the cvc5 version
 
@@ -438,4 +440,9 @@ to expect: the emsdk floor moved from 3.1.70 to 6.0.8; `production` became
 model (patch 0002); MPFR appeared as a new auto-downloaded dependency.  What
 it did not need: any change to the wrapper, to the link flags, or to
 `expected.tsv` -- native 1.4.2 gives the same verdict as 1.3.4 on all 87
+queries.
+
+The 1.4.2 to 1.5.0 bump needed only the new tag and commit in `build.sh`: the
+emsdk floor is still 6.0.8, both patches apply unchanged, the wrapper and the
+link flags are untouched, and native 1.5.0 gives the same verdicts on all 87
 queries.

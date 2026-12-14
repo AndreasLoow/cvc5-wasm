@@ -12,9 +12,9 @@
 set -euo pipefail
 
 # --- pinned versions -------------------------------------------------------
-CVC5_TAG=cvc5-1.4.2
-CVC5_COMMIT=282d5e0c84baf49c780704c532f87ba66d8b513d
-# cvc5 1.4's INSTALL.rst requires 6.0.8 or later and its CMake rejects older;
+CVC5_TAG=cvc5-1.5.0
+CVC5_COMMIT=2a078f06930b52bdfaa46e31d8443504b2a98c63
+# cvc5's INSTALL.rst requires 6.0.8 or later and its CMake rejects older;
 # 6.0.8 is what cvc5's own CI pins.
 EMSDK_VERSION=6.0.8
 
@@ -170,7 +170,7 @@ write_metadata() {
   emcc_version=$(em++ --version | head -1)
   cat > "$dist_dir/VERSION.json" <<JSON
 {
-  "cvc5": "1.4.2",
+  "cvc5": "${CVC5_TAG#cvc5-}",
   "cvc5_commit": "$CVC5_COMMIT",
   "emsdk": "$EMSDK_VERSION",
   "cvc5_wasm": "$(git -C "$repo_dir" describe --tags --always --dirty 2>/dev/null || echo unknown)",
